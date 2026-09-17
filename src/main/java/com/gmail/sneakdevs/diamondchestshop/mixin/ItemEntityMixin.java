@@ -34,7 +34,7 @@ public abstract class ItemEntityMixin extends Entity implements ItemEntityInterf
     
     @Override
     public PushReaction getPistonPushReaction() {
-        return (diamondchestshop_isShop) ? PushReaction.IGNORE : PushReaction.NORMAL;
+        return (diamondchestshop_isShop) ? PushReaction.IGNORE_ENTITY : PushReaction.PUSH_PULL;
     }
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)

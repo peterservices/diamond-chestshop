@@ -25,10 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -127,7 +124,7 @@ public abstract class SignBlockMixin extends BaseEntityBlock {
                 return;
             }
 
-            if (!signEntity.getFrontText().getMessage(0,true).getString().toLowerCase().contains("sell") && !signEntity.getFrontText().getMessage(0,true).getString().toLowerCase().contains("buy")) {
+            if (!signEntity.getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("sell") && !signEntity.getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("buy")) {
                 player.sendOverlayMessage(Component.literal("The first line must be either \"Buy\" or \"Sell\""));
                 cir.setReturnValue(InteractionResult.PASS);
                 return;
@@ -136,8 +133,8 @@ public abstract class SignBlockMixin extends BaseEntityBlock {
             int quantity;
             int money;
             try {
-                 quantity = Integer.parseInt(DiamondChestShop.signTextToReadable(signEntity.getFrontText().getMessage(1, true).getString()));
-                 money = Integer.parseInt(DiamondChestShop.signTextToReadable(signEntity.getFrontText().getMessage(2, true).getString()));
+                 quantity = Integer.parseInt(DiamondChestShop.signTextToReadable(signEntity.getText(SignTextSlot.FRONT).getMessages(true).get(1).getString()));
+                 money = Integer.parseInt(DiamondChestShop.signTextToReadable(signEntity.getText(SignTextSlot.FRONT).getMessages(true).get(2).getString()));
             } catch (NumberFormatException e) {
                 player.sendOverlayMessage(Component.literal("The second and third lines must contain numbers."));
                 cir.setReturnValue(InteractionResult.PASS);
@@ -168,7 +165,7 @@ public abstract class SignBlockMixin extends BaseEntityBlock {
                     );
                     itemEntity.setUnlimitedLifetime();
                     itemEntity.setNeverPickUp();
-                    itemEntity.setInvulnerable(true);
+                    itemEntity.setPermanentlyInvulnerable(true);
                     itemEntity.setNoGravity(true);
                     ((ItemEntityInterface) itemEntity).diamondchestshop_setShop(true);
                     level.addFreshEntity(itemEntity);
@@ -181,7 +178,7 @@ public abstract class SignBlockMixin extends BaseEntityBlock {
                             ((BaseContainerBlockEntityInterface) be2).diamondchestshop_setShop(true);
                         }
                     }
-                    player.sendOverlayMessage(Component.literal("Created shop with " + quantity + " " + Component.translatable(player.getOffhandItem().getItem().getDescriptionId()).getString() + (signEntity.getFrontText().getMessage(0,true).getString().toLowerCase().contains("sell") ? (((signEntity.getFrontText().getMessage(0,true).getString().toLowerCase().contains("buy")) ? " sold and bought" : " sold")) : " bought") + " for " + DiamondEconomyConfig.formatCurrency(money)));
+                    player.sendOverlayMessage(Component.literal("Created shop with " + quantity + " " + Component.translatable(player.getOffhandItem().getItem().getDescriptionId()).getString() + (signEntity.getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("sell") ? (((signEntity.getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("buy")) ? " sold and bought" : " sold")) : " bought") + " for " + DiamondEconomyConfig.formatCurrency(money)));
                 } else {
                     player.sendOverlayMessage(Component.literal("Negative prices are not allowed"));
                 }

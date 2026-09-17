@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -90,11 +91,11 @@ public class ServerPlayerGameModeMixin {
         BlockEntity be = level.getBlockEntity(blockHitResult.getBlockPos());
         if (be instanceof SignBlockEntity) {
             if (((SignBlockEntityInterface)be).diamondchestshop_getShop() && !itemStack.getItem().equals(Items.COMMAND_BLOCK)) {
-                if (((SignBlockEntity)be).getFrontText().getMessage(0,true).getString().toLowerCase().contains("sell")) {
+                if (((SignBlockEntity)be).getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("sell")) {
                     sellShop((SignBlockEntity) be, level.getBlockState(blockHitResult.getBlockPos()), blockHitResult.getBlockPos());
                     cir.setReturnValue(InteractionResult.SUCCESS);
                 }
-                if (((SignBlockEntity)be).getFrontText().getMessage(0,true).getString().toLowerCase().contains("buy")) {
+                if (((SignBlockEntity)be).getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("buy")) {
                     buyShop((SignBlockEntity) be, level.getBlockState(blockHitResult.getBlockPos()), blockHitResult.getBlockPos());
                     cir.setReturnValue(InteractionResult.SUCCESS);
                 }
@@ -110,11 +111,11 @@ public class ServerPlayerGameModeMixin {
                 if (((SignBlockEntityInterface)be).diamondchestshop_getShop()) {
                     if (!((SignBlockEntityInterface) be).diamondchestshop_getOwner().equals(player.getStringUUID()) || ((SignBlockEntityInterface) be).diamondchestshop_getAdminShop()) {
                         BlockState state = level.getBlockState(blockPos);
-                        if (((SignBlockEntity)be).getFrontText().getMessage(0,true).getString().toLowerCase().contains("buy")) {
+                        if (((SignBlockEntity)be).getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("buy")) {
                             buyShop((SignBlockEntity) be, state, blockPos);
                             cir.setReturnValue(0.0F);
                         }
-                        if (((SignBlockEntity)be).getFrontText().getMessage(0,true).getString().toLowerCase().contains("sell")) {
+                        if (((SignBlockEntity)be).getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("sell")) {
                             sellShop((SignBlockEntity) be, state, blockPos);
                             cir.setReturnValue(0.0F);
                         }
@@ -126,9 +127,9 @@ public class ServerPlayerGameModeMixin {
 
     private void sellShop(SignBlockEntity be, BlockState state, BlockPos blockPos) {
         try {
-            int quantity = Integer.parseInt(DiamondChestShop.signTextToReadable(be.getFrontText().getMessage(1, true).getString()));
+            int quantity = Integer.parseInt(DiamondChestShop.signTextToReadable(be.getText(SignTextSlot.FRONT).getMessages(true).get(1).getString()));
             int quantity1 = quantity;
-            int money = Integer.parseInt(DiamondChestShop.signTextToReadable(be.getFrontText().getMessage(2, true).getString()));
+            int money = Integer.parseInt(DiamondChestShop.signTextToReadable(be.getText(SignTextSlot.FRONT).getMessages(true).get(2).getString()));
             DatabaseManager dm = DiamondUtils.getDatabaseManager();
             BlockPos hangingPos = blockPos.offset(state.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepX(), state.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepY(), state.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepZ());
             RandomizableContainerBlockEntity shop = (RandomizableContainerBlockEntity) level.getBlockEntity(hangingPos);
@@ -187,7 +188,7 @@ public class ServerPlayerGameModeMixin {
                 ItemStack stack = new ItemStack(sellItem, sellItem.getDefaultMaxStackSize());
                 stack.applyComponents(DiamondChestShop.getComponents(level, ((BaseContainerBlockEntityInterface) shop).diamondchestshop_getNbt()));
                 if (!player.getInventory().add(stack)) { // Add items to inventory and drop excess
-                    ItemEntity itemEntity = player.drop(stack, false);
+                    ItemEntity itemEntity = player.drop(stack, false, Prediction.SERVER_ONLY);
                     assert itemEntity != null;
                     itemEntity.setNoPickUpDelay();
                 }
@@ -197,7 +198,7 @@ public class ServerPlayerGameModeMixin {
             ItemStack stack2 = new ItemStack(sellItem, quantity);
             stack2.applyComponents(DiamondChestShop.getComponents(level, ((BaseContainerBlockEntityInterface) shop).diamondchestshop_getNbt()));
             if (!player.getInventory().add(stack2)) { // Add items to inventory and drop excess
-                ItemEntity itemEntity2 = player.drop(stack2, false);
+                ItemEntity itemEntity2 = player.drop(stack2, false, Prediction.SERVER_ONLY);
                 assert itemEntity2 != null;
                 itemEntity2.setNoPickUpDelay();
             }
@@ -213,8 +214,8 @@ public class ServerPlayerGameModeMixin {
 
     private void buyShop(SignBlockEntity be, BlockState state, BlockPos blockPos) {
         try {
-            int quantity = Integer.parseInt(DiamondChestShop.signTextToReadable(be.getFrontText().getMessage(1, true).getString()));
-            int money = Integer.parseInt(DiamondChestShop.signTextToReadable(be.getFrontText().getMessage(2, true).getString()));
+            int quantity = Integer.parseInt(DiamondChestShop.signTextToReadable(be.getText(SignTextSlot.FRONT).getMessages(true).get(1).getString()));
+            int money = Integer.parseInt(DiamondChestShop.signTextToReadable(be.getText(SignTextSlot.FRONT).getMessages(true).get(2).getString()));
             DatabaseManager dm = DiamondUtils.getDatabaseManager();
             BlockPos hangingPos = blockPos.offset(state.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepX(), state.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepY(), state.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepZ());
             RandomizableContainerBlockEntity shop = (RandomizableContainerBlockEntity) level.getBlockEntity(hangingPos);

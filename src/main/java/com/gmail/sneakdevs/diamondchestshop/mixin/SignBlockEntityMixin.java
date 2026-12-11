@@ -51,18 +51,18 @@ public class SignBlockEntityMixin implements SignBlockEntityInterface {
     }
 
     @Inject(method = "saveAdditional", at = @At("TAIL"))
-    private void diamondchestshop_saveAdditionalMixin(ValueOutput valueOutput, CallbackInfo ci) {
-        if (this.diamondchestshop_isShop) valueOutput.putString("diamondchestshop_ItemEntity", this.diamondchestshop_itemEntity.toString());
-        valueOutput.putString("diamondchestshop_ShopOwner", (this.diamondchestshop_owner == null) ? "" : this.diamondchestshop_owner);
-        valueOutput.putBoolean("diamondchestshop_IsShop", this.diamondchestshop_isShop);
-        valueOutput.putBoolean("diamondchestshop_IsAdminShop", this.diamondchestshop_isAdminShop);
+    private void diamondchestshop_saveAdditionalMixin(ValueOutput output, CallbackInfo ci) {
+        if (this.diamondchestshop_isShop) output.putString("diamondchestshop_ItemEntity", this.diamondchestshop_itemEntity.toString());
+        output.putString("diamondchestshop_ShopOwner", (this.diamondchestshop_owner == null) ? "" : this.diamondchestshop_owner);
+        output.putBoolean("diamondchestshop_IsShop", this.diamondchestshop_isShop);
+        output.putBoolean("diamondchestshop_IsAdminShop", this.diamondchestshop_isAdminShop);
     }
 
     @Inject(method = "loadAdditional", at = @At("TAIL"))
-    private void diamondchestshop_loadMixin(ValueInput valueInput, CallbackInfo ci) {
-        this.diamondchestshop_owner = valueInput.getString("diamondchestshop_ShopOwner").orElse(null);
-        this.diamondchestshop_isShop = valueInput.getBooleanOr("diamondchestshop_IsShop", false);
-        this.diamondchestshop_isAdminShop = valueInput.getBooleanOr("diamondchestshop_IsAdminShop", false);
-        if (this.diamondchestshop_isShop) this.diamondchestshop_itemEntity = UUID.fromString(valueInput.getString("diamondchestshop_ItemEntity").get());
+    private void diamondchestshop_loadMixin(ValueInput input, CallbackInfo ci) {
+        this.diamondchestshop_owner = input.getString("diamondchestshop_ShopOwner").orElse(null);
+        this.diamondchestshop_isShop = input.getBooleanOr("diamondchestshop_IsShop", false);
+        this.diamondchestshop_isAdminShop = input.getBooleanOr("diamondchestshop_IsAdminShop", false);
+        if (this.diamondchestshop_isShop) this.diamondchestshop_itemEntity = UUID.fromString(input.getString("diamondchestshop_ItemEntity").get());
     }
 }

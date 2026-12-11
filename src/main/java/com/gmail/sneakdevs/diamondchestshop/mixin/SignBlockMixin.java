@@ -67,10 +67,10 @@ public abstract class SignBlockMixin extends BaseEntityBlock {
     }
 
     @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
-    private void diamondchestshop_useMixin(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult, CallbackInfoReturnable<InteractionResult> cir) {
+    private void diamondchestshop_useMixin(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult, CallbackInfoReturnable<InteractionResult> cir) {
         if (!level.isClientSide()) {
             Item item = itemStack.getItem();
-            SignBlockEntity signEntity = (SignBlockEntity)level.getBlockEntity(blockPos);
+            SignBlockEntity signEntity = (SignBlockEntity)level.getBlockEntity(pos);
             if (signEntity == null) return;
             SignBlockEntityInterface iSign = (SignBlockEntityInterface) signEntity;
 
@@ -96,7 +96,7 @@ public abstract class SignBlockMixin extends BaseEntityBlock {
                 return;
             }
 
-            BlockPos hangingPos = blockPos.offset(blockState.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepX(), blockState.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepY(), blockState.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepZ());
+            BlockPos hangingPos = pos.offset(state.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepX(), state.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepY(), state.getValue(HorizontalDirectionalBlock.FACING).getOpposite().getStepZ());
             BlockEntity chestEntity = level.getBlockEntity(hangingPos);
             if (!(chestEntity instanceof RandomizableContainerBlockEntity shop)) {
                 player.sendOverlayMessage(Component.literal("Sign must be on a valid container"));

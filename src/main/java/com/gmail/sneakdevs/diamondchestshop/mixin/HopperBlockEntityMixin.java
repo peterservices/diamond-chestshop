@@ -17,7 +17,7 @@ import com.gmail.sneakdevs.diamondchestshop.interfaces.BaseContainerBlockEntityI
 @Mixin(value = HopperBlockEntity.class, priority = 100)
 public class HopperBlockEntityMixin {
     @Inject(method = "canPlaceItemInContainer", at = @At("HEAD"), cancellable = true)
-    private static void diamondchestshop_addItemMixin(Container container, ItemStack itemStack, int i, Direction direction, CallbackInfoReturnable<Boolean> cir) {
+    private static void diamondchestshop_addItemMixin(Container container, ItemStack itemStack, int slot, Direction direction, CallbackInfoReturnable<Boolean> cir) {
         if (DiamondChestShopConfig.getInstance().shopProtectHopper && container instanceof BaseContainerBlockEntity && ((BaseContainerBlockEntityInterface)container).diamondchestshop_getShop()) {
             cir.setReturnValue(false);
         } else if (DiamondChestShopConfig.getInstance().shopProtectHopper && container instanceof CompoundContainer) {
@@ -29,11 +29,11 @@ public class HopperBlockEntityMixin {
     }
 
     @Inject(method = "canTakeItemFromContainer", at = @At("HEAD"), cancellable = true)
-    private static void diamondchestshop_addItemMixin(Container intoContainer, Container fromContainer, ItemStack itemStack, int i, Direction direction, CallbackInfoReturnable<Boolean> cir) {
-        if (DiamondChestShopConfig.getInstance().shopProtectHopper && fromContainer instanceof BaseContainerBlockEntity && ((BaseContainerBlockEntityInterface)fromContainer).diamondchestshop_getShop()) {
+    private static void diamondchestshop_addItemMixin(Container into, Container from, ItemStack itemStack, int i, Direction direction, CallbackInfoReturnable<Boolean> cir) {
+        if (DiamondChestShopConfig.getInstance().shopProtectHopper && from instanceof BaseContainerBlockEntity && ((BaseContainerBlockEntityInterface) from).diamondchestshop_getShop()) {
             cir.setReturnValue(false);
-        } else if (DiamondChestShopConfig.getInstance().shopProtectHopper && fromContainer instanceof CompoundContainer) {
-            CompoundContainerAccessor accessor = (CompoundContainerAccessor)fromContainer;
+        } else if (DiamondChestShopConfig.getInstance().shopProtectHopper && from instanceof CompoundContainer) {
+            CompoundContainerAccessor accessor = (CompoundContainerAccessor) from;
             if (((BaseContainerBlockEntityInterface)accessor.getContainer1()).diamondchestshop_getShop() || ((BaseContainerBlockEntityInterface)accessor.getContainer2()).diamondchestshop_getShop()) {
                 cir.setReturnValue(false);
             }

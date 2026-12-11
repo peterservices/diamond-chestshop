@@ -53,16 +53,16 @@ public class ServerPlayerGameModeMixin {
     private int gameTicks;
 
     @Inject(method = "destroyAndAck", at = @At("HEAD"), cancellable = true)
-    private void diamondchestshop_destroyAndAckMixin(BlockPos blockPos, int i, String string, CallbackInfo ci) {
+    private void diamondchestshop_destroyAndAckMixin(BlockPos pos, int sequence, String exitId, CallbackInfo ci) {
         if (DiamondChestShopConfig.getInstance().shopProtectPlayerBreak) {
             if (player.isCreative()) return;
-            BlockEntity be = level.getBlockEntity(blockPos);
+            BlockEntity be = level.getBlockEntity(pos);
             if (be != null) {
                 if (be instanceof BaseContainerBlockEntity) {
                     if (!((BaseContainerBlockEntityInterface) be).diamondchestshop_getShop()) return;
                     if (!((BaseContainerBlockEntityInterface) be).diamondchestshop_getOwner().equals(player.getStringUUID())) {
-                        this.player.connection.send(new ClientboundBlockUpdatePacket(level, blockPos));
-                        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+                        this.player.connection.send(new ClientboundBlockUpdatePacket(level, pos));
+                        BlockEntity blockEntity = level.getBlockEntity(pos);
                         Packet<ClientGamePacketListener> updatePacket = blockEntity.getUpdatePacket();
                         if (updatePacket != null) {
                             this.player.connection.send(updatePacket);
@@ -73,8 +73,8 @@ public class ServerPlayerGameModeMixin {
                 if (be instanceof SignBlockEntity) {
                     if (!((SignBlockEntityInterface) be).diamondchestshop_getShop()) return;
                     if (!((SignBlockEntityInterface) be).diamondchestshop_getOwner().equals(player.getStringUUID())) {
-                        this.player.connection.send(new ClientboundBlockUpdatePacket(level, blockPos));
-                        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+                        this.player.connection.send(new ClientboundBlockUpdatePacket(level, pos));
+                        BlockEntity blockEntity = level.getBlockEntity(pos);
                         Packet<ClientGamePacketListener> updatePacket = blockEntity.getUpdatePacket();
                         if (updatePacket != null) {
                             this.player.connection.send(updatePacket);
@@ -87,16 +87,16 @@ public class ServerPlayerGameModeMixin {
     }
 
     @Inject(at = @At("HEAD"), method = "useItemOn", cancellable = true)
-    private void diamondchestshop_useItemMixin(ServerPlayer serverPlayer, Level level, ItemStack itemStack, InteractionHand interactionHand, BlockHitResult blockHitResult, CallbackInfoReturnable<InteractionResult> cir) {
-        BlockEntity be = level.getBlockEntity(blockHitResult.getBlockPos());
+    private void diamondchestshop_useItemMixin(ServerPlayer player, Level level, ItemStack itemStack, InteractionHand hand, BlockHitResult hitResult, CallbackInfoReturnable<InteractionResult> cir) {
+        BlockEntity be = level.getBlockEntity(hitResult.getBlockPos());
         if (be instanceof SignBlockEntity) {
             if (((SignBlockEntityInterface)be).diamondchestshop_getShop() && !itemStack.getItem().equals(Items.COMMAND_BLOCK)) {
                 if (((SignBlockEntity)be).getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("sell")) {
-                    sellShop((SignBlockEntity) be, level.getBlockState(blockHitResult.getBlockPos()), blockHitResult.getBlockPos());
+                    sellShop((SignBlockEntity) be, level.getBlockState(hitResult.getBlockPos()), hitResult.getBlockPos());
                     cir.setReturnValue(InteractionResult.SUCCESS);
                 }
                 if (((SignBlockEntity)be).getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("buy")) {
-                    buyShop((SignBlockEntity) be, level.getBlockState(blockHitResult.getBlockPos()), blockHitResult.getBlockPos());
+                    buyShop((SignBlockEntity) be, level.getBlockState(hitResult.getBlockPos()), hitResult.getBlockPos());
                     cir.setReturnValue(InteractionResult.SUCCESS);
                 }
             }
@@ -104,19 +104,19 @@ public class ServerPlayerGameModeMixin {
     }
 
     @Inject(method = "incrementDestroyProgress", at = @At("HEAD"), cancellable = true)
-    private void diamondchestshop_incrementDestroyProgressMixin(BlockState blockState, BlockPos blockPos, int j, CallbackInfoReturnable<Float> cir) {
+    private void diamondchestshop_incrementDestroyProgressMixin(BlockState blockState, BlockPos delayedDestroyPos, int j, CallbackInfoReturnable<Float> cir) {
         if (j + 1 == gameTicks) {
-            BlockEntity be = level.getBlockEntity(blockPos);
+            BlockEntity be = level.getBlockEntity(delayedDestroyPos);
             if (be instanceof SignBlockEntity) {
                 if (((SignBlockEntityInterface)be).diamondchestshop_getShop()) {
                     if (!((SignBlockEntityInterface) be).diamondchestshop_getOwner().equals(player.getStringUUID()) || ((SignBlockEntityInterface) be).diamondchestshop_getAdminShop()) {
-                        BlockState state = level.getBlockState(blockPos);
+                        BlockState state = level.getBlockState(delayedDestroyPos);
                         if (((SignBlockEntity)be).getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("buy")) {
-                            buyShop((SignBlockEntity) be, state, blockPos);
+                            buyShop((SignBlockEntity) be, state, delayedDestroyPos);
                             cir.setReturnValue(0.0F);
                         }
                         if (((SignBlockEntity)be).getText(SignTextSlot.FRONT).getMessages(true).get(0).getString().toLowerCase().contains("sell")) {
-                            sellShop((SignBlockEntity) be, state, blockPos);
+                            sellShop((SignBlockEntity) be, state, delayedDestroyPos);
                             cir.setReturnValue(0.0F);
                         }
                     }

@@ -25,17 +25,17 @@ public class ExplosionMixin {
     private ServerLevel level;
 
     @ModifyVariable(method = "interactWithBlocks", at = @At("HEAD"), argsOnly = true)
-    private List<BlockPos> diamondchestshop_filterExplodedBlocks(List<BlockPos> value) {
+    private List<BlockPos> diamondchestshop_filterExplodedBlocks(List<BlockPos> targetBlocks) {
         if (!DiamondChestShopConfig.getInstance().shopProtectExplosion) {
-            return value;
+            return targetBlocks;
         }
 
         // Remove protected blocks
-        value.removeIf((b) -> {
+        targetBlocks.removeIf((b) -> {
             BlockEntity be = this.level.getBlockEntity(b);
             return be != null && ((be instanceof SignBlockEntity && ((SignBlockEntityInterface) be).diamondchestshop_getShop()) || (be instanceof BaseContainerBlockEntity && ((BaseContainerBlockEntityInterface) be).diamondchestshop_getShop()));
         });
 
-        return value;
+        return targetBlocks;
     }
 }

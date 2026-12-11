@@ -64,24 +64,24 @@ public abstract class BaseContainerBlockEntityMixin extends BlockEntity implemen
     }
 
     @Inject(method = "saveAdditional", at = @At("TAIL"))
-    private void diamondchestshop_saveAdditionalMixin(ValueOutput valueOutput, CallbackInfo ci) {
+    private void diamondchestshop_saveAdditionalMixin(ValueOutput output, CallbackInfo ci) {
         if (diamondchestshop_owner == null) diamondchestshop_owner = "";
-        valueOutput.putString("diamondchestshop_ShopOwner", diamondchestshop_owner);
-        valueOutput.putBoolean("diamondchestshop_IsShop", diamondchestshop_isShop);
-        valueOutput.putInt("diamondchestshop_Id", diamondchestshop_id);
+        output.putString("diamondchestshop_ShopOwner", diamondchestshop_owner);
+        output.putBoolean("diamondchestshop_IsShop", diamondchestshop_isShop);
+        output.putInt("diamondchestshop_Id", diamondchestshop_id);
     }
 
     @Inject(method = "loadAdditional", at = @At("TAIL"))
-    private void diamondchestshop_loadMixin(ValueInput valueInput, CallbackInfo ci) {
-        diamondchestshop_isShop = valueInput.getBooleanOr("diamondchestshop_IsShop", false);
-        diamondchestshop_owner = valueInput.getString("diamondchestshop_ShopOwner").orElse(null);
-        if (valueInput.getString("diamondchestshop_NBT").orElse("").length() > 1) {
-            diamondchestshop_item = valueInput.getString("diamondchestshop_ShopItem").get();
-            diamondchestshop_nbt = valueInput.getString("diamondchestshop_NBT").get();
+    private void diamondchestshop_loadMixin(ValueInput input, CallbackInfo ci) {
+        diamondchestshop_isShop = input.getBooleanOr("diamondchestshop_IsShop", false);
+        diamondchestshop_owner = input.getString("diamondchestshop_ShopOwner").orElse(null);
+        if (input.getString("diamondchestshop_NBT").orElse("").length() > 1) {
+            diamondchestshop_item = input.getString("diamondchestshop_ShopItem").get();
+            diamondchestshop_nbt = input.getString("diamondchestshop_NBT").get();
             diamondchestshop_id = DiamondChestShop.getDatabaseManager().addShop(diamondchestshop_item, diamondchestshop_nbt);
         } else {
-            if (valueInput.getInt("diamondchestshop_Id").orElse(0) > 0) {
-                diamondchestshop_id = valueInput.getInt("diamondchestshop_Id").get();
+            if (input.getInt("diamondchestshop_Id").orElse(0) > 0) {
+                diamondchestshop_id = input.getInt("diamondchestshop_Id").get();
                 diamondchestshop_item = DiamondChestShop.getDatabaseManager().getItem(diamondchestshop_id);
                 diamondchestshop_nbt = DiamondChestShop.getDatabaseManager().getNbt(diamondchestshop_id);
             }

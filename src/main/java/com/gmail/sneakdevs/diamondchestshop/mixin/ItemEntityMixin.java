@@ -60,12 +60,12 @@ public abstract class ItemEntityMixin extends Entity implements ItemEntityInterf
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-    private void diamondchestshop_addAdditionalSaveDataMixin(ValueOutput valueOutput, CallbackInfo ci) {
-        valueOutput.putBoolean("diamondchestshop_IsShop", this.diamondchestshop_isShop);
+    private void diamondchestshop_addAdditionalSaveDataMixin(ValueOutput output, CallbackInfo ci) {
+        output.putBoolean("diamondchestshop_IsShop", this.diamondchestshop_isShop);
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void diamondchestshop_readAdditionalSaveDataMixin(ValueInput valueInput, CallbackInfo ci) {
-        this.diamondchestshop_isShop = valueInput.getBooleanOr("diamondchestshop_IsShop", false);
+    private void diamondchestshop_readAdditionalSaveDataMixin(ValueInput input, CallbackInfo ci) {
+        this.diamondchestshop_isShop = input.getBooleanOr("diamondchestshop_IsShop", false);
     }
 }

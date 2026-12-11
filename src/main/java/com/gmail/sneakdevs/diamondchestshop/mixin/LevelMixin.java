@@ -23,10 +23,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Level.class)
 public class LevelMixin {
     @Inject(method = "removeBlock", at = @At("HEAD"))
-    private void diamondchestshop_removeBlockMixin(BlockPos blockPos, boolean bl, CallbackInfoReturnable<Boolean> cir) {
-        BlockEntity be = ((Level)(Object)this).getBlockEntity(blockPos);
+    private void diamondchestshop_removeBlockMixin(BlockPos pos, boolean movedByPiston, CallbackInfoReturnable<Boolean> cir) {
+        BlockEntity be = ((Level)(Object)this).getBlockEntity(pos);
         if (be instanceof SignBlockEntity && ((SignBlockEntityInterface) be).diamondchestshop_getShop()) {
-            removeShopSign(blockPos, be);
+            removeShopSign(pos, be);
         }
         if (be instanceof BaseContainerBlockEntity && ((BaseContainerBlockEntityInterface)be).diamondchestshop_getId() > 0) {
             removeShopChest(be);
@@ -34,10 +34,10 @@ public class LevelMixin {
     }
 
     @Inject(method = "destroyBlock", at = @At("HEAD"))
-    private void diamondchestshop_destroyBlockMixin(BlockPos blockPos, boolean bl, Entity entity, int i, CallbackInfoReturnable<Boolean> cir) {
-        BlockEntity be = ((Level)(Object)this).getBlockEntity(blockPos);
+    private void diamondchestshop_destroyBlockMixin(BlockPos pos, boolean dropResources, Entity breaker, int i, CallbackInfoReturnable<Boolean> cir) {
+        BlockEntity be = ((Level)(Object)this).getBlockEntity(pos);
         if (be instanceof SignBlockEntity && ((SignBlockEntityInterface) be).diamondchestshop_getShop()) {
-            removeShopSign(blockPos, be);
+            removeShopSign(pos, be);
         }
         if (be instanceof BaseContainerBlockEntity && ((BaseContainerBlockEntityInterface)be).diamondchestshop_getId() > 0) {
             removeShopChest(be);

@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(PistonBaseBlock.class)
 public class PistonBaseBlockMixin {
     @Inject(method = "isPushable", at = @At("HEAD"), cancellable = true)
-    private static void diamondchestshop_isPushableMixin(BlockState blockState, Level level, BlockPos blockPos, Direction direction, boolean bl, Direction direction2, CallbackInfoReturnable<Boolean> cir) {
+    private static void diamondchestshop_isPushableMixin(BlockState state, Level level, BlockPos pos, Direction direction, boolean allowDestroyable, Direction connectionDirection, CallbackInfoReturnable<Boolean> cir) {
         if (DiamondChestShopConfig.getInstance().shopProtectPiston) {
-            BlockEntity be = level.getBlockEntity(blockPos);
+            BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof SignBlockEntity && ((SignBlockEntityInterface) be).diamondchestshop_getShop()) {
                 cir.setReturnValue(false);
             }

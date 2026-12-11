@@ -23,15 +23,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(BlockItem.class)
 public class BlockItemMixin {
     @Inject(method = "updateCustomBlockEntityTag(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"))
-    private static void diamondchestshop_updateCustomBlockEntityTagMixin(Level world, Player player, BlockPos pos, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (world.getServer() != null && player != null) {
-            BlockEntity be = world.getBlockEntity(pos);
+    private static void diamondchestshop_updateCustomBlockEntityTagMixin(Level level, Player player, BlockPos pos, ItemStack itemStack, CallbackInfoReturnable<Boolean> cir) {
+        if (level.getServer() != null && player != null) {
+            BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof BaseContainerBlockEntity) {
                 BlockState bs = be.getBlockState();
                 ((BaseContainerBlockEntityInterface) be).diamondchestshop_setOwner(player.getStringUUID());
                 if (bs.getBlock().equals(Blocks.CHEST) && !ChestBlock.getBlockType(bs).equals(DoubleBlockCombiner.BlockType.SINGLE)) {
                     Direction dir = ChestBlock.getConnectedDirection(bs);
-                    BlockEntity be2 = world.getBlockEntity(new BlockPos(be.getBlockPos().getX() + dir.getStepX(), be.getBlockPos().getY(), be.getBlockPos().getZ() + dir.getStepZ()));
+                    BlockEntity be2 = level.getBlockEntity(new BlockPos(be.getBlockPos().getX() + dir.getStepX(), be.getBlockPos().getY(), be.getBlockPos().getZ() + dir.getStepZ()));
                     if (be2 != null && ((BaseContainerBlockEntityInterface) be2).diamondchestshop_getShop()) {
                         ((BaseContainerBlockEntityInterface) be).diamondchestshop_setShop(true);
                     };
